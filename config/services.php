@@ -46,6 +46,13 @@ return [
         'push_token' => env('EGEGESH_PUSH_TOKEN'),
     ],
 
+    'lifts' => [
+        // how many users must report the opposite status to switch a lift
+        'vote_threshold' => (int) env('LIFT_VOTE_THRESHOLD', 2),
+        // votes older than this don't count; a status switched by votes beats the site for this long
+        'vote_minutes' => (int) env('LIFT_VOTE_MINUTES', 120),
+    ],
+
     'telegram' => [
         'required_channel' => env('TELEGRAM_REQUIRED_CHANNEL', '@sheregeshafisha'),
         'channel_url' => env('TELEGRAM_CHANNEL_URL', 'https://t.me/sheregeshafisha'),

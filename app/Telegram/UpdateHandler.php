@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Telegram;
 
 use App\Services\Users\UsersService;
+use App\Telegram\Callbacks\LiftVoteCallback;
 use App\Telegram\Callbacks\RefreshLiftsCallback;
 use App\Telegram\Commands\WebCamsCommand;
 use Exception;
@@ -129,6 +130,12 @@ final class UpdateHandler
             'data' => $callbackData,
             'chat_id' => $chatId,
         ]);
+
+        // lift votes: "vote", "vote:{id}", "vote:{id}:{1|0}"; answers the callback itself
+        if ($callbackData === 'vote' || str_starts_with($callbackData, 'vote:')) {
+            (new LiftVoteCallback())->handle($callbackQuery);
+            return;
+        }
 
         // these two answer the callback themselves, with their own text
         if ($callbackData !== 'refresh_lifts' && $callbackData !== 'verify_subscription') {

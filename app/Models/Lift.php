@@ -24,11 +24,13 @@ final class Lift extends Model
 		'disabled_by',
 		'enabled_at',
 		'enabled_by',
+		'voted_at',
 	];
 	
 	protected $casts = [
 		'is_active' => 'boolean',
-		'data' => 'array'
+		'data' => 'array',
+		'voted_at' => 'datetime',
 	];
 	
 	public function Status(): Attribute
@@ -44,5 +46,11 @@ final class Lift extends Model
 
 			return 'auto';
 		});
+	}
+
+	/** Users switched the status lately: it beats the site and is marked in the bot */
+	public function votedRecently(): bool
+	{
+		return (bool) $this->voted_at?->gt(now()->subMinutes(config('services.lifts.vote_minutes')));
 	}
 }

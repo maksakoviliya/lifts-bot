@@ -4,6 +4,8 @@
 #
 # Run by hand:
 #   EGEGESH_PUSH_URL=https://<bot-host>/egegesh/push EGEGESH_PUSH_TOKEN=<token> ./scripts/egegesh-push.sh
+# Only lift statuses (one page, a couple of seconds), e.g. to run it more often:
+#   ... ./scripts/egegesh-push.sh lifts
 # Or from cron every 15 minutes (put the two variables at the top of the crontab):
 #   */15 * * * * /path/to/egegesh-push.sh >> /var/log/egegesh-push.log 2>&1
 #
@@ -21,6 +23,11 @@ fetch() { curl -fsS -m 20 -A "$UA" -o "$2" "$1"; }
 push() { curl -fsS -m 60 -H "Authorization: Bearer $EGEGESH_PUSH_TOKEN" -H 'Accept: application/json' "$@" "$EGEGESH_PUSH_URL"; }
 
 fetch https://egegesh.ru/info "$tmp/info.html"
+if [[ ${1:-} == lifts ]]; then
+    push -F "info=@$tmp/info.html" > /dev/null
+    echo "$(date '+%F %T') lifts ok"
+    exit 0
+fi
 fetch https://egegesh.ru/screens "$tmp/screens.html"
 # lifts + camera list; the bot answers with "alias page_url" per camera
 push -F "info=@$tmp/info.html" -F "screens=@$tmp/screens.html" > "$tmp/cams"

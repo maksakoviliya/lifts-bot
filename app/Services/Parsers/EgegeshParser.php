@@ -7,6 +7,7 @@ namespace App\Services\Parsers;
 use App\Services\Lifts\LiftService;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use Symfony\Component\DomCrawler\Crawler;
@@ -64,6 +65,11 @@ class EgegeshParser
 			]);
 			$this->processed++;
 		});
+
+		if ($this->processed) {
+			// shown in the status message, so a stale site fetch is visible to users
+			Cache::forever('lifts_parsed_at', now());
+		}
 
 		// zero rows on a 200 page almost always means the site layout changed
 		$log->log($this->processed ? 'info' : 'warning', 'lifts: parsed', [

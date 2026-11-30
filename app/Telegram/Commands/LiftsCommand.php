@@ -26,6 +26,12 @@ class LiftsCommand extends Command
             ])
             ->row([
                 Keyboard::inlineButton([
+                    'text' => '🗳 Отметить статус подъемника',
+                    'callback_data' => 'vote'
+                ])
+            ])
+            ->row([
+                Keyboard::inlineButton([
                     'text' => '📹 Посмотреть камеры',
                     'callback_data' => 'cams'
                 ])
@@ -50,18 +56,24 @@ class LiftsCommand extends Command
 		}
 
 		$output = "🎿 *Статусы подъемников*\n";
-		$output .= "_Обновлено: " . now()->format('d.m.Y H:i') . "_";
+		$parsedAt = Cache::get('lifts_parsed_at');
+		$output .= "_Данные сайта: " . ($parsedAt ? $parsedAt->format('d.m.Y H:i') : 'нет') . "_";
 
 		foreach ($groups as $key => $group) {
 			$output .= "\n\n*$key:*\n";
 
 			$output .= $group->map(function ($lift) {
 				return sprintf(
-					"%s %s",
+					"%s %s%s",
 					$lift->is_active ? '🟢' : '🔴',
-					self::processName($lift->name)
+					self::processName($lift->name),
+					$lift->votedRecently() ? ' 👥' : ''
 				);
 			})->implode("\n");
+		}
+
+		if ($groups->collapse()->contains(fn (Lift $lift) => $lift->votedRecently())) {
+			$output .= "\n\n👥 — статус по отметкам пользователей";
 		}
 
 		return $output . "\n\n" . Cache::get('weather');
