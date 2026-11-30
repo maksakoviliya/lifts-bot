@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Lifts\LiftService;
 use App\Services\Parsers\EgegeshParser;
 use App\Telegram\Callbacks\LiftVoteCallback;
+use App\Telegram\Commands\LiftsCommand;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Mockery;
@@ -119,5 +120,16 @@ class LiftVoteTest extends TestCase
         ]));
 
         $this->assertDatabaseHas('lift_votes', ['lift_id' => $this->lift->id, 'user_id' => $user->id, 'is_active' => false]);
+    }
+
+    public function test_status_message_shows_votes(): void
+    {
+        $this->assertStringNotContainsString('🗳', LiftsCommand::statusText());
+
+        $this->vote(false);
+        $this->assertStringContainsString('🟢 Асыр · 🗳 0✅ 1❌', LiftsCommand::statusText());
+
+        $this->vote(false);
+        $this->assertStringContainsString('🔴 Асыр 👥 · 🗳 0✅ 2❌', LiftsCommand::statusText());
     }
 }

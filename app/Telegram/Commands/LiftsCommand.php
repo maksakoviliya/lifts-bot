@@ -3,6 +3,7 @@
 namespace App\Telegram\Commands;
 
 use App\Models\Lift;
+use App\Services\Lifts\LiftService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Telegram\Bot\Commands\Command;
@@ -50,6 +51,7 @@ class LiftsCommand extends Command
 	public static function statusText(): string
 	{
 		$groups = Lift::query()->get()->groupBy('data.operator');
+		$liftService = new LiftService();
 
 		if ($groups->isEmpty()) {
 			return "Пока нет данных о подъемниках ❗️";
@@ -62,18 +64,24 @@ class LiftsCommand extends Command
 		foreach ($groups as $key => $group) {
 			$output .= "\n\n*$key:*\n";
 
-			$output .= $group->map(function ($lift) {
+			// shortcut: one tally query per lift (~25), fine at this size; group into one query if lifts grow
+			$output .= $group->map(function ($lift) use ($liftService) {
+				[$works, $stopped] = $liftService->tally($lift);
 				return sprintf(
-					"%s %s%s",
+					"%s %s%s%s",
 					$lift->is_active ? '🟢' : '🔴',
 					self::processName($lift->name),
-					$lift->votedRecently() ? ' 👥' : ''
+					$lift->votedRecently() ? ' 👥' : '',
+					$works + $stopped ? " · 🗳 {$works}✅ {$stopped}❌" : ''
 				);
 			})->implode("\n");
 		}
 
-		if ($groups->collapse()->contains(fn (Lift $lift) => $lift->votedRecently())) {
-			$output .= "\n\n👥 — статус по отметкам пользователей";
+		if (str_contains($output, '🗳')) {
+			$output .= sprintf(
+				"\n\n🗳 — отметки пользователей за %s ч (работает / не работает), 👥 — статус переключен по ним. Отметить можно в боте.",
+				round(config('services.lifts.vote_minutes') / 60, 1)
+			);
 		}
 
 		return $output . "\n\n" . Cache::get('weather');
