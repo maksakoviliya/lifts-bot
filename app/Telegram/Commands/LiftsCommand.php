@@ -87,6 +87,21 @@ class LiftsCommand extends Command
 		return $output . "\n\n" . Cache::get('weather');
 	}
 
+	/**
+	 * Under the channel post: votes and cameras live in the bot, so one link there
+	 */
+	public static function channelKeyboard(): Keyboard
+	{
+		return Keyboard::make()
+			->inline()
+			->row([
+				Keyboard::inlineButton([
+					'text' => '🤖 Отметить статус и камеры — в боте',
+					'url' => 'https://t.me/gesh_lifts_bot'
+				])
+			]);
+	}
+
 	public static function processName(string $name): string
 	{
 		if (Str::contains($name, 'Гондольный подъёмник')) {

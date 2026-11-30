@@ -8,7 +8,6 @@ use App\Telegram\Commands\LiftsCommand;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Api;
-use Telegram\Bot\Keyboard\Keyboard;
 use Telegram\Bot\Objects\CallbackQuery;
 
 class RefreshLiftsCallback
@@ -37,20 +36,8 @@ class RefreshLiftsCallback
         // Получаем обновленные данные
         $text = LiftsCommand::statusText();
 
-        $keyboard = Keyboard::make()
-            ->inline()
-            ->row([
-                Keyboard::inlineButton([
-                    'text' => '🔄 Обновить статус',
-                    'callback_data' => 'refresh_lifts'
-                ])
-            ])
-	        ->row([
-		        Keyboard::inlineButton([
-			        'text' => '📢 Просмотр камер',
-			        'url' => 'https://t.me/gesh_lifts_bot'
-		        ])
-	        ]);
+        // old posts still have the refresh button: this swaps it for the bot link
+        $keyboard = LiftsCommand::channelKeyboard();
 
 
 	    try {

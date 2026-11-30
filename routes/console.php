@@ -19,6 +19,8 @@ Schedule::command('app:parse-lifts-command')->everyFifteenMinutes()->withoutOver
 Schedule::command('app:fetch-weather')->hourly()->withoutOverlapping();
 
 Schedule::command('telegram:send-lifts-to-channel')->dailyAt('08:30');
+// keeps that post fresh (pushed site data, votes); calls Telegram only when the text changed
+Schedule::command('telegram:send-lifts-to-channel --edit')->everyMinute()->withoutOverlapping();
 
 Schedule::command('app:parse-web-cams')->everyThreeHours()->withoutOverlapping();
 
