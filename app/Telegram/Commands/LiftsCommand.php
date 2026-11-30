@@ -88,12 +88,18 @@ class LiftsCommand extends Command
 	}
 
 	/**
-	 * Under the channel post: votes and cameras live in the bot, so one link there
+	 * Under the channel post: refresh by hand (auto-edit only knows posts it sent), votes and cameras in the bot
 	 */
 	public static function channelKeyboard(): Keyboard
 	{
 		return Keyboard::make()
 			->inline()
+			->row([
+				Keyboard::inlineButton([
+					'text' => '🔄 Обновить статус',
+					'callback_data' => 'refresh_lifts'
+				])
+			])
 			->row([
 				Keyboard::inlineButton([
 					'text' => '🤖 Отметить статус и камеры — в боте',

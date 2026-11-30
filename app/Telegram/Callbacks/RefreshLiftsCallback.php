@@ -36,7 +36,6 @@ class RefreshLiftsCallback
         // Получаем обновленные данные
         $text = LiftsCommand::statusText();
 
-        // old posts still have the refresh button: this swaps it for the bot link
         $keyboard = LiftsCommand::channelKeyboard();
 
 
