@@ -159,10 +159,7 @@ final class UpdateHandler
             case 'main_menu':
                 try {
                     Telegram::triggerCommand('start', $update);
-                    Telegram::deleteMessage([
-                        'chat_id' => $chatId,
-                        'message_id' => $message->messageId
-                    ]);
+                    $this->deleteMessageQuietly($chatId, $message->messageId);
                 } catch (Exception $e) {
                     Log::error("Error showing main menu", ['exception' => $e]);
                 }
@@ -199,10 +196,7 @@ final class UpdateHandler
             case 'lifts':
                 try {
                     Telegram::triggerCommand('lifts', $update);
-                    Telegram::deleteMessage([
-                        'chat_id' => $chatId,
-                        'message_id' => $message->messageId
-                    ]);
+                    $this->deleteMessageQuietly($chatId, $message->messageId);
                 } catch (Exception $e) {
                     Log::error("Error processing lifts command", [
                         'exception' => $e,
@@ -220,10 +214,7 @@ final class UpdateHandler
             case 'cams':
                 try {
                     Telegram::triggerCommand('cams', $update);
-                    Telegram::deleteMessage([
-                        'chat_id' => $chatId,
-                        'message_id' => $message->messageId
-                    ]);
+                    $this->deleteMessageQuietly($chatId, $message->messageId);
                 } catch (Exception $e) {
                     Log::error("Error processing cams command", [
                         'exception' => $e,
@@ -354,5 +345,18 @@ final class UpdateHandler
     {
         // For callbacks getMessage() is the bot's own message, so its "from" is the bot, not the user
         return $update->callbackQuery?->from?->id ?? $update->getMessage()->get('from')?->id;
+    }
+
+    /**
+     * Removes the message the button was pressed on. Telegram refuses for messages older than 48h:
+     * the new answer is already sent by then, so the user must not get an error for it.
+     */
+    private function deleteMessageQuietly(int|string $chatId, int $messageId): void
+    {
+        try {
+            Telegram::deleteMessage(['chat_id' => $chatId, 'message_id' => $messageId]);
+        } catch (TelegramSDKException $e) {
+            Log::info('Could not delete message', ['chat_id' => $chatId, 'message_id' => $messageId, 'error' => $e->getMessage()]);
+        }
     }
 }
