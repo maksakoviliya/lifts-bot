@@ -33,7 +33,9 @@ fi
 
 if [ ! -f .env ]; then
     cp .env.example .env
+    # info, not debug: debug dumps every Telegram update; daily: old log files get removed
     sed -i -e 's/^APP_ENV=.*/APP_ENV=production/' -e 's/^APP_DEBUG=.*/APP_DEBUG=false/' \
+        -e 's/^LOG_LEVEL=.*/LOG_LEVEL=info/' -e 's/^LOG_STACK=.*/LOG_STACK=daily/' \
         -e 's/^DB_HOST=.*/DB_HOST=127.0.0.1/' -e 's/^DB_USERNAME=.*/DB_USERNAME=lifts_bot/' \
         -e "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 16)/" .env
     echo
@@ -101,7 +103,8 @@ systemctl reload nginx "$PHP-fpm"
 
 echo
 echo "Done. The bot polls Telegram from cron within a minute."
-if [ ! -d "/etc/letsencrypt/live/$HOST" ]; then
+# Let's Encrypt gives no certificates for a bare IP
+if [[ ! "$HOST" =~ ^[0-9.]+$ ]] && [ ! -d "/etc/letsencrypt/live/$HOST" ]; then
     echo "HTTPS for the admin panel (after the domain points here):"
     echo "  apt-get install -y certbot python3-certbot-nginx && certbot --nginx -d $HOST"
 fi
