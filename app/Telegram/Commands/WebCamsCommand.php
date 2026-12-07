@@ -198,7 +198,9 @@ class WebCamsCommand extends Command
             if ($photo === null) {
                 try {
                     // InputFile::create($url) downloads via fopen and can block the webhook for up to 60s
-                    $response = Http::timeout(10)->throw()->get($camera->screenshot);
+                    // static.egegesh.ru answers 403 to the default Guzzle user agent, like the parsers' pages do
+                    $response = Http::withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36')
+                        ->timeout(10)->throw()->get($camera->screenshot);
                     $photo = $response->body();
 
                     Log::channel('egegesh')->info('screenshot: downloaded', [
